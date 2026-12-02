@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SnippetRequest;
 use App\Models\Snippet;
 use Illuminate\Http\Request;
 
@@ -12,7 +13,9 @@ class SnippetsController extends Controller
      */
     public function index()
     {
-        return view('snippets.index');
+        $snippets = Snippet::all();
+
+        return view('snippets.index', compact('snippets'));
     }
 
     /**
@@ -20,15 +23,21 @@ class SnippetsController extends Controller
      */
     public function create()
     {
-        //
+        return view('snippets.create', [
+            'languages' => Snippet::LANGUAGES,
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(SnippetRequest $request)
     {
-        //
+        $request->user()->snippets()->create($request->validated());
+
+        return redirect()->route('snippets.index')
+            ->with('success', 'Snippet created successfully.');
+
     }
 
     /**

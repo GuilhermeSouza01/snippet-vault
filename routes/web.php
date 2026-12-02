@@ -8,10 +8,18 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
-Route::get('/snippets', [SnippetsController::class, 'index'])->name('snippets.index');
-Route::get('/register', [RegisteredUserController::class, 'create']);
-Route::post('/register', [RegisteredUserController::class, 'store']);
 
-Route::get('/login', [SessionController::class, 'create']);
-Route::post('/login', [SessionController::class, 'store']);
-Route::delete('/logout', [SessionController::class, 'destroy']);
+Route::middleware('auth')->group(function () {
+    Route::get('/snippets', [SnippetsController::class, 'index'])->name('snippets.index');
+    Route::get('/snippets/create', [SnippetsController::class, 'create'])->name('snippets.create');
+    Route::post('/snippets', [SnippetsController::class, 'store'])->name('snippets.store');
+    Route::get('/snippets/{snippet}', [SnippetsController::class, 'show'])->name('snippets.show');
+    Route::delete('/logout', [SessionController::class, 'destroy']);
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisteredUserController::class, 'create']);
+    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::get('/login', [SessionController::class, 'create'])->name('login');
+    Route::post('/login', [SessionController::class, 'store']);
+});
