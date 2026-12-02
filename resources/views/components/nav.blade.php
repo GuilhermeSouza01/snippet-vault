@@ -16,7 +16,7 @@
     <div class="navbar-center hidden lg:flex">
         <ul class="menu menu-horizontal px-1">
             <li><a href="/snippets">Home</a></li>
-            <li><a>New Snippet</a></li>
+            <li><a href="{{ route('snippets.create') }}">New Snippet</a></li>
         </ul>
     </div>
     <div class="navbar-end space-x-2">
