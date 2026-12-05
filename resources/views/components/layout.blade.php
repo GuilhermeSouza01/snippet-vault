@@ -13,6 +13,7 @@
 
 <body class="">
     <x-nav />
+    <x-toast />
     <main class="max-w-3xl mx-auto px-6 py-8">
         {{ $slot }}
     </main>
