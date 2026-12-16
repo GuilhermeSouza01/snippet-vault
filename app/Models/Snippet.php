@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use Database\Factories\SnippetFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Snippet extends Model
 {
+    /** @use HasFactory<SnippetFactory> */
+    use HasFactory;
+
     public const LANGUAGES = [
         'php' => 'PHP',
         'javascript' => 'JavaScript',
@@ -20,6 +26,16 @@ class Snippet extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Whether the snippet was created in the last 7 days.
+     */
+    protected function isNew(): Attribute
+    {
+        return Attribute::get(
+            fn (): bool => $this->created_at !== null && $this->created_at->gte(now()->subDays(7)),
+        );
     }
 
     public function languageLabel(): string
