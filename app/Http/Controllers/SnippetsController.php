@@ -5,17 +5,42 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SnippetRequest;
 use App\Models\Snippet;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class SnippetsController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $snippets = $request->user()->snippets()->latest()->get();
+        $user = $request->user();
 
-        return view('snippets.index', compact('snippets'));
+        $counts = $user->snippets()
+            ->selectRaw('language, COUNT(*) as total')
+            ->groupBy('language')
+            ->pluck('total', 'language')
+            ->map(fn ($total): int => (int) $total);
+
+        $selectedLanguage = $request->query('language');
+
+        if (! is_string($selectedLanguage) || ! array_key_exists($selectedLanguage, Snippet::LANGUAGES)) {
+            $selectedLanguage = null;
+        }
+
+        $snippets = $user->snippets()
+            ->when($selectedLanguage, fn ($query) => $query->where('language', $selectedLanguage))
+            ->latest()
+            ->paginate(9)
+            ->withQueryString();
+
+        return view('snippets.index', [
+            'snippets' => $snippets,
+            'languages' => Snippet::LANGUAGES,
+            'counts' => $counts,
+            'total' => $counts->sum(),
+            'selectedLanguage' => $selectedLanguage,
+        ]);
     }
 
     /**

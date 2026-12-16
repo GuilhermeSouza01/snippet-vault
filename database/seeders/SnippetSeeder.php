@@ -15,14 +15,12 @@ class SnippetSeeder extends Seeder
     {
         $user = User::first() ?? User::factory()->create();
 
-        foreach (range(1, 10) as $i) {
-            Snippet::create([
-                'user_id' => $user->id,
-                'title' => "Snippet de exemplo {$i}",
-                'description' => "Descrição do snippet {$i}",
-                'language' => ['php', 'javascript', 'sql', 'bash', 'docker'][$i % 5],
-                'code' => "// Código de exemplo {$i}",
-            ]);
+        foreach (array_keys(Snippet::LANGUAGES) as $language) {
+            Snippet::factory()
+                ->for($user)
+                ->{$language}()
+                ->count(2)
+                ->create();
         }
     }
 }
