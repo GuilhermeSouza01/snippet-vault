@@ -11,9 +11,9 @@ class SnippetsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $snippets = Snippet::all();
+        $snippets = $request->user()->snippets()->latest()->get();
 
         return view('snippets.index', compact('snippets'));
     }
