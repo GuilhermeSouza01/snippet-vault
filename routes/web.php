@@ -14,12 +14,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/snippets/create', [SnippetsController::class, 'create'])->name('snippets.create');
     Route::post('/snippets', [SnippetsController::class, 'store'])->name('snippets.store');
     Route::get('/snippets/{snippet}', [SnippetsController::class, 'show'])->name('snippets.show');
-    Route::delete('/logout', [SessionController::class, 'destroy']);
+    Route::delete('/logout', [SessionController::class, 'destroy'])->name('logout');
 });
 
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [RegisteredUserController::class, 'create']);
-    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
     Route::get('/login', [SessionController::class, 'create'])->name('login');
-    Route::post('/login', [SessionController::class, 'store']);
+    Route::post('/login', [SessionController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('login.store');
 });
