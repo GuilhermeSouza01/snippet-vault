@@ -2,22 +2,27 @@
 @php
     $lang = $snippet->languageData();
 @endphp
-<a href="{{ route('snippets.show', $snippet) }}">
-    <div class="card card-border bg-base-100 transition hover:border-base-content/30">
+<a href="{{ route('snippets.show', $snippet) }}" class="block h-full">
+    <div class="card card-border bg-base-100 transition hover:border-base-content/30 h-full">
         <div class="card-body">
-            <div class="flex items-start justify-between gap-2">
-                <h2 class="card-title">{{ $snippet->title }}</h2>
-
+            <div class="flex items-center justify-between gap-2">
                 <span
                     class="badge badge-sm font-semibold"
                     style="background-color: {{ $lang['color'] }}; color: #111;"
                 >
                     {{ $lang['abbr'] }}
                 </span>
+
+                @if ($snippet->is_new)
+                    <span class="badge badge-accent badge-sm font-semibold">NOVO</span>
+                @endif
             </div>
 
-            <p>{{ $snippet->description }}</p>
+            <h2 class="card-title text-lg">{{ $snippet->title }}</h2>
+
+            @if (filled($snippet->description))
+                <p class="text-sm opacity-70">{{ $snippet->description }}</p>
+            @endif
         </div>
     </div>
 </a>
-
