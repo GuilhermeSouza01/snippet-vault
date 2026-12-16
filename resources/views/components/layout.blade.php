@@ -3,7 +3,7 @@
 ])
 <!DOCTYPE html>
 
-<html lang="en" data-theme="dracula">
+<html lang="pt-BR" data-theme="night">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,11 +14,9 @@
 <body class="">
     <x-nav />
     <x-toast />
-    <main class="max-w-3xl mx-auto px-6 py-8">
+    <main class="max-w-6xl mx-auto px-6 py-8">
         {{ $slot }}
     </main>
 </body>
 
 </html>
-
-
