@@ -1,12 +1,12 @@
-<x-layout>
-    <main class="mx-auto flex max-w-2xl flex-col gap-5 px-6 py-10">
+<x-layout :title="'Novo snippet — CodeVault'">
+    <div class="mx-auto flex max-w-2xl flex-col gap-5">
         <div class="breadcrumbs text-sm">
             <ul>
                 <li><a href="{{ route('snippets.index') }}">Snippets</a></li>
                 <li>Novo snippet</li>
             </ul>
         </div>
-        <h2 class="text-3xl font-bold tracking-tight">Novo snippet</h2>
+        <h1 class="text-3xl font-bold tracking-tight">Novo snippet</h1>
         <form method="POST" action="{{ route('snippets.store') }}" class="card card-border bg-base-200">
             @csrf
 
@@ -51,8 +51,11 @@
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">Descrição</legend>
                     <input type="text" name="description" value="{{ old('description') }}"
-                           class="input w-full"
+                           class="input w-full @error('description') input-error @enderror"
                            placeholder="O que esse snippet faz?">
+                    @error('description')
+                    <p class="label text-error">{{ $message }}</p>
+                    @enderror
                 </fieldset>
 
                 {{-- Código --}}
@@ -73,6 +76,6 @@
                 </div>
             </div>
         </form>
-    </main>
+    </div>
 
 </x-layout>

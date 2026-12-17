@@ -8,3 +8,7 @@
 @plugin "daisyui" {
     themes: night --default;
 }
+
+[x-cloak] {
+    display: none !important;
+}
