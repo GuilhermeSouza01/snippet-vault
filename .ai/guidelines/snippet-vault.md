@@ -7,12 +7,12 @@
 
 ## Git rules
 - At the start of each phase: make sure the working tree is clean (git status), then run git checkout main, git pull --ff-only and create the phase branch with git checkout -b type/short-summary. If the working tree is not clean, STOP and tell me.
-- You MAY run: git status, git diff, git log, git branch, git checkout (only to switch to main or create the phase branch), git pull --ff-only.
-- Do NOT run git add, git commit, git push, git merge, git rebase, git reset, git stash, git clean or git branch -D. I do the commits and the push myself.
-- Do NOT use the GitHub CLI (gh) and do not open pull requests.
+- You MAY run: git status, git diff, git log, git branch, git checkout (only to switch to main or create/switch phase branches), git pull --ff-only, git add, git commit, git push -u origin <phase-branch>, and gh pr create when authenticated.
+- Split each phase into small conventional commits (feat:, fix:, test:, chore:) on the phase branch, push the branch, and optionally open a pull request with gh. The user reviews and merges pull requests.
+- Never commit or push directly to main, never merge, rebase, reset, stash, clean, force-push, delete branches, or commit .env, secrets, tokens, build artifacts or unrelated files.
 - NEVER create or edit .env, secrets or tokens.
 - Before finishing each phase run php artisan test and .\vendor\bin\pint (fix until green).
-- At the end of each phase report: the branch name, the list of changed files, a suggested split into small conventional commits (feat:, fix:, test:, chore:) with the files of each commit, and the test and Pint results. Then STOP.
+- At the end of each phase report: the branch name, the list of changed files, the commits created, the pull request link if opened, and the test and Pint results. Then STOP.
 
 ## Code rules
 - The snippet owner never comes from the request: create through $request->user()->snippets().
