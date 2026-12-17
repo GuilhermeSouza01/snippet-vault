@@ -14,7 +14,13 @@ class SnippetRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $snippet = $this->route('snippet');
+
+        if ($snippet instanceof Snippet) {
+            return $this->user()?->can('update', $snippet) ?? false;
+        }
+
+        return $this->user() !== null;
     }
 
     /**
