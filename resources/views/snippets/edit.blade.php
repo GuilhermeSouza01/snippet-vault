@@ -46,6 +46,22 @@
                     @enderror
                 </fieldset>
 
+                {{-- Tags --}}
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">Tags</legend>
+                    <input
+                        type="text"
+                        name="tags"
+                        value="{{ old('tags', $snippet->tags->pluck('name')->join(', ')) }}"
+                        class="input w-full @error('tags') input-error @enderror"
+                        placeholder="Laravel, Eloquent"
+                    />
+                    <p class="label">Separe as tags por vírgula.</p>
+                    @error('tags')
+                    <p class="label text-error">{{ $message }}</p>
+                    @enderror
+                </fieldset>
+
                 {{-- Descrição --}}
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">Descrição</legend>

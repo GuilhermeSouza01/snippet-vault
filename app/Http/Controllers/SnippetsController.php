@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SnippetRequest;
 use App\Models\Snippet;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class SnippetsController extends Controller
@@ -32,6 +34,7 @@ class SnippetsController extends Controller
 
         $snippets = $user->snippets()
             ->when($selectedLanguage, fn ($query) => $query->where('language', $selectedLanguage))
+            ->with('tags')
             ->latest()
             ->paginate(9)
             ->withQueryString();
@@ -60,7 +63,14 @@ class SnippetsController extends Controller
      */
     public function store(SnippetRequest $request): RedirectResponse
     {
-        $request->user()->snippets()->create($request->validated());
+        $validated = $request->validated();
+        $tags = $validated['tags'] ?? null;
+        unset($validated['tags']);
+        $snippet = $request->user()->snippets()->create($validated);
+
+        if (array_key_exists('tags', $request->validated())) {
+            $this->syncTags($snippet, $tags, $request->user());
+        }
 
         return redirect()->route('snippets.index')
             ->with('success', 'Snippet criado com sucesso.');
@@ -73,6 +83,8 @@ class SnippetsController extends Controller
     {
         Gate::authorize('view', $snippet);
 
+        $snippet->load('tags');
+
         return view('snippets.show', [
             'snippet' => $snippet,
         ]);
@@ -84,6 +96,8 @@ class SnippetsController extends Controller
     public function edit(Request $request, Snippet $snippet): View
     {
         Gate::authorize('update', $snippet);
+
+        $snippet->load('tags');
 
         return view('snippets.edit', [
             'snippet' => $snippet,
@@ -98,7 +112,16 @@ class SnippetsController extends Controller
     {
         Gate::authorize('update', $snippet);
 
-        $snippet->update($request->validated());
+        $validated = $request->validated();
+        $hasTags = array_key_exists('tags', $validated);
+        $tags = $validated['tags'] ?? null;
+        unset($validated['tags']);
+
+        $snippet->update($validated);
+
+        if ($hasTags) {
+            $this->syncTags($snippet, $tags, $request->user());
+        }
 
         return redirect()->route('snippets.show', $snippet)
             ->with('success', 'Snippet atualizado com sucesso.');
@@ -115,5 +138,20 @@ class SnippetsController extends Controller
 
         return redirect()->route('snippets.index')
             ->with('success', 'Snippet excluído com sucesso.');
+    }
+
+    private function syncTags(Snippet $snippet, ?string $tags, User $user): void
+    {
+        $names = collect(explode(',', (string) $tags))
+            ->map(fn (string $name): string => Str::lower(trim($name)))
+            ->filter()
+            ->unique()
+            ->values();
+
+        $tagIds = $names
+            ->map(fn (string $name): int => $user->tags()->firstOrCreate(['name' => $name])->id)
+            ->all();
+
+        $snippet->tags()->sync($tagIds);
     }
 }

@@ -42,9 +42,11 @@
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">Tags</legend>
                     <input type="text" name="tags" value="{{ old('tags') }}"
-                           class="input w-full"
+                           class="input w-full @error('tags') input-error @enderror"
                            placeholder="Laravel, Eloquent">
-                    <p class="label">Separe as tags por vírgula.</p>
+                    @error('tags')
+                        <p class="label text-error" >{{ $message }}</p>
+                    @enderror
                 </fieldset>
 
                 {{-- Descrição --}}

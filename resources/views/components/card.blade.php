@@ -23,6 +23,13 @@
             @if (filled($snippet->description))
                 <p class="text-sm opacity-70">{{ $snippet->description }}</p>
             @endif
+            @if ($snippet->tags->isNotEmpty())
+                <div class="flex flex-wrap gap-1">
+                    @foreach ($snippet->tags as $tag)
+                        <span class="badge badge-ghost badge-sm">#{{ $tag->name }}</span>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 </a>
