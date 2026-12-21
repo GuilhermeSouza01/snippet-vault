@@ -32,8 +32,20 @@ class SnippetsController extends Controller
             $selectedLanguage = null;
         }
 
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
+        $search = $search === '' ? null : $search;
+
         $snippets = $user->snippets()
             ->when($selectedLanguage, fn ($query) => $query->where('language', $selectedLanguage))
+            ->when($search, function ($query, string $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhere('language', 'like', "%{$search}%")
+                        ->orWhereHas('tags', fn ($tagQuery) => $tagQuery->where('name', 'like', "%{$search}%"));
+                });
+            })
             ->with('tags')
             ->latest()
             ->paginate(9)
@@ -45,6 +57,7 @@ class SnippetsController extends Controller
             'counts' => $counts,
             'total' => $counts->sum(),
             'selectedLanguage' => $selectedLanguage,
+            'search' => $search,
         ]);
     }
 
