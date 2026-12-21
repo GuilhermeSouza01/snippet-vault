@@ -35,6 +35,7 @@ class SnippetRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:255'],
             'language' => ['required', Rule::in(array_keys(Snippet::LANGUAGES))],
             'code' => ['required', 'string'],
+            'tags' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
