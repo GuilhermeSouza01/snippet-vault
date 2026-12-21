@@ -108,6 +108,8 @@ class SnippetsController extends Controller
         Gate::authorize('view', $snippet);
 
         $snippet->load('tags');
+        $snippet->loadCount(['favoriteUsers as favorites_count']);
+        $snippet->loadExists(['favoriteUsers as is_favorited' => fn ($favoriteQuery) => $favoriteQuery->whereKey($request->user()->id)]);
 
         return view('snippets.show', [
             'snippet' => $snippet,
