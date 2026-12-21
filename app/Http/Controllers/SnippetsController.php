@@ -36,8 +36,15 @@ class SnippetsController extends Controller
         $search = is_string($search) ? trim($search) : '';
         $search = $search === '' ? null : $search;
 
+        $showFavorites = $request->query('tab') === 'favorites';
+        $favoritesCount = $user->favoriteSnippets()->count();
+
         $snippets = $user->snippets()
             ->when($selectedLanguage, fn ($query) => $query->where('language', $selectedLanguage))
+            ->when($showFavorites, fn ($query) => $query->whereHas(
+                'favoriteUsers',
+                fn ($favoriteQuery) => $favoriteQuery->whereKey($user->id),
+            ))
             ->when($search, function ($query, string $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('title', 'like', "%{$search}%")
@@ -47,6 +54,8 @@ class SnippetsController extends Controller
                 });
             })
             ->with('tags')
+            ->withCount(['favoriteUsers as favorites_count'])
+            ->withExists(['favoriteUsers as is_favorited' => fn ($favoriteQuery) => $favoriteQuery->whereKey($user->id)])
             ->latest()
             ->paginate(9)
             ->withQueryString();
@@ -58,6 +67,8 @@ class SnippetsController extends Controller
             'total' => $counts->sum(),
             'selectedLanguage' => $selectedLanguage,
             'search' => $search,
+            'showFavorites' => $showFavorites,
+            'favoritesCount' => $favoritesCount,
         ]);
     }
 
@@ -151,6 +162,22 @@ class SnippetsController extends Controller
 
         return redirect()->route('snippets.index')
             ->with('success', 'Snippet excluído com sucesso.');
+    }
+
+    /**
+     * Toggle the authenticated user's favorite on the given snippet.
+     */
+    public function toggleFavorite(Request $request, Snippet $snippet): RedirectResponse
+    {
+        Gate::authorize('view', $snippet);
+
+        $result = $snippet->favoriteUsers()->toggle($request->user()->id);
+
+        $message = $result['attached'] === []
+            ? 'Snippet removido dos favoritos.'
+            : 'Snippet adicionado aos favoritos.';
+
+        return back()->with('success', $message);
     }
 
     private function syncTags(Snippet $snippet, ?string $tags, User $user): void

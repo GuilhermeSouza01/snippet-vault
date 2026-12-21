@@ -17,6 +17,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/snippets/{snippet}/edit', [SnippetsController::class, 'edit'])->name('snippets.edit');
     Route::put('/snippets/{snippet}', [SnippetsController::class, 'update'])->name('snippets.update');
     Route::delete('/snippets/{snippet}', [SnippetsController::class, 'destroy'])->name('snippets.destroy');
+    Route::post('/snippets/{snippet}/favorite', [SnippetsController::class, 'toggleFavorite'])->name('snippets.favorite');
     Route::delete('/logout', [SessionController::class, 'destroy'])->name('logout');
 });
 
